@@ -520,6 +520,7 @@ function renderNav(){
   SCENES.map((s,i)=>'<div class="scene-item'+(i===0?' active':'')+'" data-i="'+i+'"><span class="no">'+s.no+'</span><span class="nm">'+s.name+'<small>'+s.ability+'</small></span></div>').join("")+
   '<div class="scene-item" id="cloudEntry" style="margin-top:8px"><span class="no">✦</span><span class="nm">云端运行模拟<small>看指令如何被 Agent 接力完成</small></span></div>'+
   '<div class="scene-item" id="roiEntry"><span class="no">¥</span><span class="nm">投入产出测算<small>填你公司的数，自己算省多少</small></span></div>'+
+  '<a class="scene-item" id="introEntry" href="intro.html" style="text-decoration:none"><span class="no">介</span><span class="nm">产品介绍页<small>完整宣传册 · 7 项能力详解</small></span></a>'+
   '<div class="nav-foot"><b>星澜智造</b><br>智能硬件 · 项目制 + 多业务板块公司<br>销售 / 研发 / 电商 / 财务 / 售后 / 海外市场<br>全业务由小滴 AI 系统接管。</div>';
  document.querySelectorAll(".scene-item[data-i]").forEach(el=>el.addEventListener("click",()=>{
   document.querySelectorAll(".scene-item").forEach(x=>x.classList.remove("active"));
