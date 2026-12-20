@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>小滴 AI · 钉钉落地演示 · 星澜智造</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--blue:#1677FF;--text:#171A1D;--sub:#999;--line:#F0F0F0;--red:#FF4D4F}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#e8ecf2;color:#222;min-height:100vh;padding:18px}
+svg{display:block}
+/* ===== 控制台外壳 ===== */
+.console{max-width:1280px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(20,50,90,.12);overflow:hidden}
+.console-header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#1b2a3d;color:#fff}
+.console-header .ch-l{display:flex;align-items:center;gap:12px}
+.console-header .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,#7fd8ff,#1677ff);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700}
+.console-header h1{font-size:16px;font-weight:600;letter-spacing:.5px}
+.console-header .sub{font-size:12px;color:#9fb3c8;margin-left:6px}
+.console-header .ch-r{font-size:12px;color:#9fb3c8;display:flex;align-items:center;gap:8px}
+.console-header .live{width:7px;height:7px;border-radius:50%;background:#38d39f;box-shadow:0 0 0 3px rgba(56,211,159,.18)}
+.console-body{display:flex;min-height:820px}
+/* ===== 左侧场景导航 ===== */
+.scene-nav{width:224px;flex-shrink:0;background:#f7f9fc;border-right:1px solid #e8edf3;padding:16px 12px;overflow-y:auto}
+.nav-caption{font-size:11px;color:#9aa8b8;letter-spacing:1px;padding:0 8px 10px}
+.scene-item{display:flex;gap:10px;align-items:flex-start;padding:10px 9px;border-radius:8px;cursor:pointer;margin-bottom:3px;transition:background .15s}
+.scene-item:hover{background:#eef3fa}
+.scene-item.active{background:#e5f0ff}
+.scene-item .no{font-size:11px;font-weight:600;color:#8ba0b8;background:#fff;border:1px solid #dde6f0;border-radius:5px;padding:2px 5px;flex-shrink:0;margin-top:1px}
+.scene-item.active .no{color:var(--blue);border-color:#bcd8ff}
+.scene-item .nm{font-size:13px;color:#334;line-height:1.45}
+.scene-item.active .nm{color:var(--blue);font-weight:600}
+.scene-item .nm small{display:block;font-size:11px;color:#9aa8b8;font-weight:400;margin-top:2px}
+#cloudEntry{border:1px solid #cfe0f5}
+#cloudEntry .no{background:#eaf2ff;color:#1677ff;border-color:#bcd8ff}
+#cloudEntry.active{background:#e5f0ff;border-color:#bcd8ff}
+#cloudEntry.active .no{background:#1677ff;color:#fff;border-color:#1677ff}
+#cloudEntry.active .nm{color:#1677ff;font-weight:600}
+.nav-foot{margin-top:14px;padding:12px 9px;background:#fff;border:1px solid #e8edf3;border-radius:8px;font-size:11.5px;color:#7d8b9c;line-height:1.7}
+.nav-foot b{color:#3d4d61;font-weight:600}
+/* ===== 中间手机 ===== */
+.phone-wrap{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:20px;background:radial-gradient(circle at 50% 0%,#f4f7fb,#e9edf2)}
+.phone{width:390px;height:844px;background:#fff;border-radius:36px;overflow:hidden;position:relative;box-shadow:0 18px 46px rgba(22,60,120,.2),0 0 0 7px #fff,0 0 0 8px #d9dee5;display:flex;flex-direction:column}
+.statusbar{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:8px 20px 0;font-size:14px;font-weight:600;color:#000}
+.statusbar .sb-l,.statusbar .sb-r{display:flex;align-items:center;gap:5px;width:90px}
+.statusbar .sb-r{justify-content:flex-end}
+.sb-time{font-size:15px;font-weight:600}
+.page{display:none;flex-direction:column;flex:1;min-height:0}
+.page.active{display:flex}
+.navbar{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.navbar h1{font-size:20px;font-weight:600;letter-spacing:.5px}
+.navbar .nav-act{display:flex;gap:18px;color:#2b2b2b}
+.searchbar{height:36px;margin:2px 16px 10px;background:#F4F4F4;border-radius:8px;display:flex;align-items:center;padding:0 12px;gap:7px;color:#9a9a9a;font-size:14px;flex-shrink:0}
+.quick{display:flex;align-items:center;gap:26px;padding:0 18px 12px;color:#9a9a9a;flex-shrink:0}
+.quick .red{color:#FF6A3D}
+.quick .dot{margin-left:auto;font-size:20px;letter-spacing:1px}
+.chat-list{flex:1;overflow-y:auto;min-height:0}
+.chat-list::-webkit-scrollbar{width:0}
+.chat-item{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative;cursor:pointer}
+.chat-item:hover{background:#f6f8fb}
+.chat-item::after{content:"";position:absolute;left:74px;right:16px;bottom:0;height:1px;background:var(--line)}
+.av{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:600;overflow:hidden}
+.av.sq{border-radius:9px}
+.av.b{background:linear-gradient(145deg,#5ab0f5,#1f6fd0)}
+.av.d{background:linear-gradient(145deg,#4a5a6a,#1f2b38)}
+.av.p{background:linear-gradient(145deg,#ffb3a7,#e2727f)}
+.av.y{background:linear-gradient(145deg,#ffd66e,#f0a63a)}
+.av.g{background:linear-gradient(145deg,#8ddc9a,#3fae74)}
+.av.v{background:linear-gradient(145deg,#b39ddb,#6a5acd)}
+.av.o{background:linear-gradient(145deg,#ffc078,#ef7f3c)}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;height:100%;gap:1px;background:#fff}
+.grid i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+.cmain{flex:1;min-width:0;padding-right:44px}
+.cname{font-size:16px;font-weight:500;line-height:22px;display:flex;align-items:center;gap:5px}
+.cprev{font-size:13.5px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:19px}
+.ctime{position:absolute;right:16px;top:13px;font-size:11.5px;color:#b4b4b4}
+.tag{font-size:10px;padding:1px 4px;border-radius:3px;font-weight:400}
+.tag-ai{background:#e8f2ff;color:#5b8fd6}
+.tag-dep{background:#fff2e0;color:#e08c2c}
+.badge{position:absolute;right:16px;bottom:12px;background:var(--red);color:#fff;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:11px;line-height:18px;text-align:center}
+.tabbar{height:62px;flex-shrink:0;border-top:1px solid var(--line);display:flex;padding-bottom:4px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#9b9b9b;font-size:10px;position:relative}
+.tab.active{color:var(--blue)}
+.tbadge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--red);color:#fff;min-width:17px;height:17px;line-height:17px;border-radius:9px;font-size:10px;padding:0 4px}
+/* 聊天页 */
+.ch-header{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line)}
+.ch-header .l,.ch-header .r{display:flex;align-items:center;gap:14px;min-width:70px;color:#222}
+.ch-header .r{justify-content:flex-end}
+.ch-title{font-size:17px;font-weight:600;text-align:center;white-space:nowrap}
+.ch-sub{font-size:10px;color:#9aa8b8;font-weight:400;display:block;margin-top:1px}
+.ch-body{flex:1;overflow-y:auto;background:#F5F5F5;padding:14px 12px 20px;min-height:0}
+.ch-body::-webkit-scrollbar{width:0}
+.time-d{text-align:center;font-size:11.5px;color:#b0b0b0;margin:2px 0 14px}
+.sys{text-align:center;font-size:11.5px;color:#b0b0b0;margin:0 0 14px}
+.row{display:flex;align-items:flex-start;gap:9px;margin-bottom:16px}
+.row.self{flex-direction:row-reverse}
+.row .av{width:38px;height:38px;font-size:13px}
+.mc{max-width:254px;min-width:0}
+.row.self .mc{display:flex;flex-direction:column;align-items:flex-end}
+.mname{font-size:11.5px;color:#9a9a9a;margin:0 0 4px 2px}
+.bub{background:#fff;border-radius:5px;padding:10px 12px;font-size:14px;line-height:1.55;color:#222;box-shadow:0 1px 2px rgba(0,0,0,.04);word-break:break-word;position:relative}
+.bub::before{content:"";position:absolute;left:-5px;top:12px;width:10px;height:10px;background:#fff;transform:rotate(45deg)}
+.row.self .bub{background:var(--blue);color:#fff}
+.row.self .bub::before{left:auto;right:-5px;background:var(--blue)}
+.at{color:var(--blue);font-weight:500}
+.atc{display:inline-block;background:#e8f2ff;color:#1677ff;border-radius:4px;padding:1px 5px;font-weight:500}
+.row.focus .bub,.row.focus .card{outline:2px solid #ffb020;outline-offset:2px;animation:hl 1.6s ease-out 2}
+@keyframes hl{0%,100%{box-shadow:0 0 0 0 rgba(255,176,32,0)}50%{box-shadow:0 0 0 6px rgba(255,176,32,.22)}}
+/* 卡片 */
+.card{background:#fff;border-radius:7px;width:254px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);position:relative;border:1px solid #eef1f5}
+.card::before{content:"";position:absolute;left:-5px;top:12px;width:10px;height:10px;background:#fff;transform:rotate(45deg);border-left:1px solid #eef1f5;border-bottom:1px solid #eef1f5}
+.card-h{padding:10px 12px 8px;border-bottom:1px solid #f0f2f5;display:flex;align-items:center;gap:7px}
+.card-h .ci{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;flex-shrink:0}
+.card-h .ct{font-size:13px;font-weight:600;color:#222}
+.card-h .cb{font-size:10px;color:#fff;background:var(--blue);border-radius:4px;padding:2px 5px;margin-left:auto;flex-shrink:0}
+.card-b{padding:10px 12px}
+.met{display:flex;gap:8px;margin-bottom:9px}
+.met .m{flex:1;background:#f5f8fc;border-radius:6px;padding:7px 6px;text-align:center}
+.met .m b{display:block;font-size:15px;color:#1f6fd0;font-weight:600}
+.met .m span{font-size:10px;color:#91a0b2}
+.cl{font-size:12.5px;color:#445;line-height:1.75}
+.cl .k{color:#e07b39;font-weight:600}
+.cl .r{color:#d9534f;font-weight:600}
+.cl .g{color:#2e9e6b;font-weight:600}
+.cl .at{color:var(--blue);font-weight:600}
+.items{font-size:12.5px;line-height:1.7;color:#445}
+.items div{padding:5px 0;border-bottom:1px dashed #eef1f5;display:flex;gap:6px}
+.items div:last-child{border-bottom:none}
+.items i{font-style:normal;color:#9aa8b8;flex-shrink:0}
+.card-f{display:flex;gap:7px;padding:9px 12px;border-top:1px solid #f0f2f5;background:#fbfcfe;flex-wrap:wrap}
+.btn{border:1px solid #d8e2ee;background:#fff;color:#3d6fa8;border-radius:5px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit;flex:1;min-width:64px;transition:all .15s}
+.btn:hover{background:#eef5ff;border-color:#a9cbff}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:#0f68e8}
+.btn.done{flex:1;min-width:100%;background:#eaf7f0;color:#2e9e6b;border-color:#bfe6d2;cursor:default;text-align:center}
+.card.done{opacity:.96}
+.card.done::after{content:"";position:absolute;inset:0;pointer-events:none}
+.filecard{background:#fff;border-radius:5px;padding:10px 12px;display:flex;align-items:center;gap:10px;width:238px;box-shadow:0 1px 2px rgba(0,0,0,.04);position:relative}
+.filecard::before{content:"";position:absolute;left:-5px;top:12px;width:10px;height:10px;background:#fff;transform:rotate(45deg)}
+.fico{width:34px;height:38px;border-radius:4px;background:#e8f1ff;display:flex;align-items:center;justify-content:center;color:#1677ff;font-size:9px;font-weight:700;flex-shrink:0}
+.fnm{font-size:13px}
+.fsz{font-size:11px;color:#aaa;margin-top:3px}
+.detail-img{width:254px;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04);position:relative;border:1px solid #eef1f5}
+.detail-img::before{content:"";position:absolute;left:-5px;top:12px;width:10px;height:10px;background:#fff;transform:rotate(45deg);border-left:1px solid #eef1f5;border-bottom:1px solid #eef1f5}
+.detail-img svg{display:block;width:100%;height:auto}
+.detail-cap{font-size:10px;color:#93a2b4;margin-top:5px;padding-left:2px}
+/* ===== 云端运行模拟 ===== */
+.cloud-panel{display:none;flex-direction:column;width:100%;height:100%;background:radial-gradient(ellipse at 50% 26%,#10243a 0%,#070e18 62%,#040810 100%);position:relative;overflow:hidden}
+.cloud-panel.show{display:flex}
+.cloud-panel::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.045) 1px,transparent 1px);background-size:30px 30px;pointer-events:none}
+.cloud-hd{position:relative;z-index:2;padding:16px 22px 6px;display:flex;align-items:center;justify-content:space-between}
+.cloud-hd h2{color:#e9f4ff;font-size:15px;font-weight:600;letter-spacing:.6px}
+.cloud-hd .livepill{font-size:10px;color:#00d4ff;border:1px solid rgba(0,212,255,.35);border-radius:20px;padding:4px 10px;letter-spacing:.5px}
+.cloud-stage{position:relative;flex:1;min-height:0;width:100%}
+.cloud-stage svg{width:100%;height:100%}
+.cloud-ctrl{position:relative;z-index:2;padding:8px 22px 18px;display:flex;align-items:center;gap:14px}
+.cbtn{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.4);color:#00d4ff;border-radius:7px;padding:8px 16px;font-size:12px;cursor:pointer;font-family:inherit;letter-spacing:.5px;transition:all .2s}
+.cbtn:hover{background:rgba(0,212,255,.2)}
+.cstage-txt{color:#8fb4cc;font-size:11.5px;flex:1;min-width:0}
+.cstage-txt b{color:#e9f4ff;font-weight:600}
+.cdots{display:flex;gap:5px}
+.cdots i{width:6px;height:6px;border-radius:50%;background:#1c3a52;transition:all .3s}
+.cdots i.on{background:#00d4ff;box-shadow:0 0 8px #00d4ff}
+.c-node rect{fill:#0d2135;stroke:#1d4260;stroke-width:1;transition:all .45s}
+.c-node text{fill:#6b8ba8;font-size:10.5px;transition:fill .45s}
+.c-node.active rect{fill:#0a3850;stroke:#00d4ff;stroke-width:1.5;filter:drop-shadow(0 0 9px rgba(0,212,255,.55))}
+.c-node.active text{fill:#e9f4ff}
+.c-node.done rect{fill:#0c2a3e;stroke:#1a6b8a}
+.c-node.done text{fill:#7fa8c0}
+.c-line{stroke:#173448;stroke-width:1.3;fill:none;transition:stroke .45s,stroke-width .45s}
+.c-line.active{stroke:#00d4ff;stroke-width:2;stroke-dasharray:7 5;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.brain-core{fill:#0a2a44;stroke:#00d4ff;stroke-width:1.6;filter:drop-shadow(0 0 12px rgba(0,212,255,.45))}
+.bring-ring{fill:none;stroke:rgba(0,212,255,.5);stroke-width:1;stroke-dasharray:5 7;transform-origin:310px 172px;animation:spin 9s linear infinite}
+.bring-ring2{fill:none;stroke:rgba(79,195,255,.4);stroke-width:1;stroke-dasharray:3 9;transform-origin:310px 172px;animation:spin 14s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.c-pulse{fill:#00d4ff;opacity:0}
+.c-pulse.go{animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{opacity:.9;r:3}100%{opacity:0;r:16}}
+/* ===== 投入产出测算 ===== */
+.roi-panel{display:none;flex-direction:column;width:100%;height:100%;background:radial-gradient(ellipse at 50% 20%,#10243a 0%,#070e18 65%,#040810 100%);position:relative;overflow:hidden}
+.roi-panel.show{display:flex}
+.roi-panel::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.045) 1px,transparent 1px);background-size:30px 30px;pointer-events:none}
+.roi-hd{position:relative;z-index:2;padding:16px 22px 6px;display:flex;align-items:center;justify-content:space-between}
+.roi-hd h2{color:#e9f4ff;font-size:15px;font-weight:600;letter-spacing:.6px}
+.roi-hd .pill{font-size:10px;color:#38d39f;border:1px solid rgba(56,211,159,.35);border-radius:20px;padding:4px 10px}
+.roi-body{position:relative;z-index:2;flex:1;min-height:0;display:flex;gap:16px;padding:8px 22px 0}
+.roi-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.roi-card{background:rgba(13,33,53,.75);border:1px solid rgba(0,212,255,.18);border-radius:10px;padding:12px 14px}
+.roi-card h3{font-size:11px;color:#00d4ff;letter-spacing:1px;margin-bottom:10px;font-weight:600}
+.roi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.roi-row:last-child{margin-bottom:0}
+.roi-row label{font-size:11.5px;color:#9fb8cc;line-height:1.4;flex:1}
+.roi-row label b{color:#cfe0ee;font-weight:600}
+.roi-row input{width:74px;background:#0a1b2b;border:1px solid #1d4260;border-radius:6px;color:#e9f4ff;font-size:14px;padding:6px 8px;text-align:right;font-family:inherit;outline:none}
+.roi-row input:focus{border-color:#00d4ff}
+.roi-row .unit{font-size:10px;color:#5f8299;width:26px}
+.res-hero{background:linear-gradient(135deg,rgba(0,212,255,.14),rgba(0,212,255,.04));border:1px solid rgba(0,212,255,.4);border-radius:10px;padding:14px 16px;text-align:center;margin-bottom:10px}
+.res-hero .lbl{font-size:11px;color:#8fb4cc;letter-spacing:1px}
+.res-hero .num{font-size:30px;color:#00d4ff;font-weight:700;line-height:1.3;margin:3px 0}
+.res-hero .num small{font-size:13px;color:#7fd8ff;font-weight:500}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.res-box{background:rgba(13,33,53,.75);border:1px solid rgba(0,212,255,.18);border-radius:8px;padding:10px 11px;text-align:center}
+.res-box .v{font-size:19px;color:#e9f4ff;font-weight:700;line-height:1.3}
+.res-box .k{font-size:10px;color:#7f9db3;margin-top:3px}
+.res-box.hl .v{color:#38d39f}
+.roi-foot{position:relative;z-index:2;padding:10px 22px 16px}
+.roi-note{font-size:10.5px;color:#6b8ba8;line-height:1.7;border-top:1px solid rgba(0,212,255,.14);padding-top:9px}
+.roi-note b{color:#9fb8cc;font-weight:600}
+.roi-presets{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.roi-presets button{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.28);color:#7fd8ff;border-radius:5px;padding:5px 9px;font-size:10.5px;cursor:pointer;font-family:inherit}
+.roi-presets button:hover{background:rgba(0,212,255,.18)}
+.roi-presets button.on{background:rgba(0,212,255,.25);color:#fff;border-color:#00d4ff}
+.inputbar{height:58px;flex-shrink:0;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 12px}
+.ib{width:28px;height:28px;color:#555;flex-shrink:0;cursor:pointer}
+.inp{flex:1;height:36px;background:#F5F5F5;border-radius:6px;border:none;outline:none;padding:0 12px;font-size:14px;font-family:inherit}
+/* ===== 右侧讲解 ===== */
+.explain{width:288px;flex-shrink:0;background:#f7f9fc;border-left:1px solid #e8edf3;padding:18px 16px;overflow-y:auto}
+.ex-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ex-no{font-size:11px;font-weight:600;color:#fff;background:var(--blue);border-radius:5px;padding:3px 6px}
+.ex-h{font-size:17px;font-weight:600;color:#1b2a3d;line-height:1.4;margin:6px 0 4px}
+.ex-ability{display:inline-block;font-size:11px;color:#1677ff;background:#e5f0ff;border-radius:4px;padding:3px 7px;margin-bottom:14px}
+.ex-sec{margin-bottom:16px}
+.ex-sec h4{font-size:11px;color:#93a2b4;letter-spacing:1px;font-weight:500;margin-bottom:8px}
+.ex-sec ol{padding-left:0;list-style:none;counter-reset:p}
+.ex-sec ol li{font-size:12.5px;color:#415167;line-height:1.7;padding-left:20px;position:relative;margin-bottom:7px;counter-increment:p}
+.ex-sec ol li::before{content:counter(p);position:absolute;left:0;top:2px;width:14px;height:14px;border-radius:50%;background:#dbe7f5;color:#4a6c96;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.ex-note{background:#fff;border:1px solid #e3ebf4;border-radius:8px;padding:11px 12px;font-size:12px;color:#5b6b80;line-height:1.7}
+.ex-note b{color:#1b2a3d}
+.ex-status{margin-top:12px;background:#fff;border:1px solid #e3ebf4;border-radius:8px;padding:11px 12px}
+.ex-status .st{font-size:11px;color:#93a2b4;letter-spacing:1px;margin-bottom:6px}
+.ex-status .sv{font-size:12.5px;color:#8b98a8}
+.ex-status .sv.ok{color:#2e9e6b;font-weight:600}
+.ex-status .sv.ok::before{content:"✓ ";font-weight:700}
+</style>
+</head>
+<body>
+<div class="console">
+  <div class="console-header">
+    <div class="ch-l"><div class="logo">滴</div><h1>小滴 AI · 钉钉落地演示</h1><span class="sub">星澜智造 · 全业务接管运行第 37 天　|　武汉小津匠出品</span></div>
+    <div class="ch-r"><span class="live"></span>宣传册 7 项能力 + 电商巡店 · 逐条可点</div>
+  </div>
+  <div class="console-body">
+    <nav class="scene-nav" id="sceneNav"></nav>
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="statusbar">
+          <div class="sb-l"><svg width="17" height="14" viewBox="0 0 24 20" fill="currentColor"><path d="M12 15.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0-4.2c1.6 0 3.1.6 4.2 1.7l-1.8 1.8a3.4 3.4 0 0 0-4.8 0l-1.8-1.8A6 6 0 0 1 12 11.3zm0-4.3c2.8 0 5.4 1.1 7.3 2.9l-1.8 1.8A8 8 0 0 0 12 9a8 8 0 0 0-5.5 2.7l-1.8-1.8A10.3 10.3 0 0 1 12 7z"/></svg></div>
+          <div class="sb-time">10:00</div>
+          <div class="sb-r"><span>100%</span><svg width="25" height="13" viewBox="0 0 26 14"><rect x=".6" y="1.6" width="21" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2.6" y="3.6" width="16.5" height="6.8" rx="1.6" fill="currentColor"/><path d="M23.5 5a2.6 2.6 0 0 1 0 4z" fill="currentColor"/></svg></div>
+        </div>
+        <div class="page active" id="pageList">
+          <div class="navbar"><h1>钉钉</h1><div class="nav-act">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><path d="M9 9h6v6H9z"/></svg>
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.7 3.2h2.7l1.5 4.2-1.9 1.5a13 13 0 0 0 5.6 5.6l1.5-1.9 4.2 1.5v2.7a2 2 0 0 1-2.2 2A16.8 16.8 0 0 1 4.7 5.4a2 2 0 0 1 2-2.2z"/></svg>
+            <svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </div></div>
+          <div class="searchbar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg><span>搜索</span></div>
+          <div class="quick">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 1 1 4 4 3 3 0 0 0 3-3 2.5 2.5 0 0 0-2.5-2.5H10"/></svg>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <svg class="red" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 7.5c-2.2 0-4 .8-4 1.8 0 .7.6 1.3 1.7 1.6l2.3.6 2.3-.6c1.1-.3 1.7-.9 1.7-1.6 0-1-1.8-1.8-4-1.8zm-4 5.3v3.2c0 1 1.8 1.8 4 1.8s4-.8 4-1.8v-3.2l-4 1.1z" fill="#fff"/></svg>
+            <span class="dot">···</span>
+          </div>
+          <div class="chat-list" id="chatList"></div>
+          <div class="tabbar">
+            <div class="tab active"><div style="width:25px;height:25px"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 3.5z"/><circle cx="9" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="11" r="1" fill="currentColor" stroke="none"/></svg></div><span>消息</span><span class="tbadge">4</span></div>
+            <div class="tab"><div style="width:25px;height:25px"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 2L5 13h6l-1 9 8-12h-6z"/></svg></div><span>DING</span></div>
+            <div class="tab"><div style="width:25px;height:25px"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></div><span>工作</span></div>
+            <div class="tab"><div style="width:25px;height:25px"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></div><span>通讯录</span></div>
+            <div class="tab"><div style="width:25px;height:25px"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg></div><span>我的</span></div>
+          </div>
+        </div>
+        <div class="page" id="pageChat">
+          <div class="ch-header">
+            <div class="l"><svg id="btnBack" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="cursor:pointer"><path d="M15 5l-7 7 7 7"/></svg></div>
+            <div class="ch-title"><span id="chTitle"></span><span class="ch-sub" id="chSub"></span></div>
+            <div class="r"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+          </div>
+          <div class="ch-body" id="chBody"></div>
+          <div class="inputbar">
+            <div class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg></div>
+            <input class="inp" placeholder=""/>
+            <div class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" stroke-linecap="round"/></svg></div>
+            <div class="ib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8" stroke-linecap="round"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 云端运行模拟面板 -->
+      <div class="cloud-panel" id="cloudPanel">
+        <div class="cloud-hd">
+          <h2>云端运行模拟 · 一条指令如何被 Agent 接力完成</h2>
+          <span class="livepill">LIVE · CLOUD RUNTIME</span>
+        </div>
+        <div class="cloud-stage" id="cloudStage"></div>
+        <div class="cloud-ctrl">
+          <button class="cbtn" id="btnPlay">▶ 播放全过程</button>
+          <button class="cbtn" id="btnReplay">↻ 重播</button>
+          <div class="cstage-txt" id="cstageTxt">点击播放，看一条指令如何拆解、调度、执行、回写</div>
+          <div class="cdots" id="cdots"></div>
+        </div>
+      </div>
+
+      <!-- 投入产出测算面板 -->
+      <div class="roi-panel" id="roiPanel">
+        <div class="roi-hd">
+          <h2>投入产出测算 · 用老板手里有的数字算</h2>
+          <span class="pill">LIVE CALCULATOR</span>
+        </div>
+        <div class="roi-body">
+          <div class="roi-col">
+            <div class="roi-card">
+              <h3>① 三个口径，老板秒答（选你能答的填）</h3>
+              <div class="roi-row"><label><b>A 现在管几个</b>店铺/项目</label><input type="number" id="rProj" value="12" min="1"/><span class="unit">个</span></div>
+              <div class="roi-row"><label><b>A 想管到几个</b>（一年目标）</label><input type="number" id="rTarget" value="30" min="1"/><span class="unit">个</span></div>
+              <div class="roi-row"><label><b>A 配了几个中层</b>盯进度</label><input type="number" id="rMgr" value="6" min="0"/><span class="unit">人</span></div>
+              <div class="roi-row"><label><b>B 你每周</b>追进度/看报表</label><input type="number" id="rBossH" value="8" min="0" step="0.5"/><span class="unit">时</span></div>
+              <div class="roi-row"><label><b>C 中层年薪</b>（人均）</label><input type="number" id="rMgrSalary" value="18" min="0"/><span class="unit">万</span></div>
+              <div class="roi-presets" id="roiPresets">
+                <button data-p="50" class="on">50 人电商公司</button>
+                <button data-p="100">100 人多店铺</button>
+                <button data-p="20">20 人小团队</button>
+              </div>
+            </div>
+            <div class="roi-note">
+              <b>为什么不用"每人每天几小时"</b>：老板管的是结果和异常，不可能掌握每个人的工时明细，那种口径既难填又不可信。<br/>
+              这里只用老板手里有的数字——盘子有多大、配了几个人、自己花多少时间、人力成本多少。
+            </div>
+          </div>
+          <div class="roi-col">
+            <div class="res-hero">
+              <div class="lbl">照现在的管法，扩张到目标要多配中层</div>
+              <div class="num" id="resMgrAdd">—<small> 人中层</small></div>
+              <div class="lbl" id="resMgrSub">按现在的管理宽度线性推算</div>
+            </div>
+            <div class="res-grid">
+              <div class="res-box hl"><div class="v" id="resCost">—</div><div class="k">多配中层的年成本</div></div>
+              <div class="res-box"><div class="v" id="resBossTime">—</div><div class="k">你一年花在管理动作</div></div>
+              <div class="res-box"><div class="v" id="resWidth2">—</div><div class="k">管理宽度（典型）</div></div>
+              <div class="res-box"><div class="v" id="resSaved">—</div><div class="k">可转做业务的中层（典型）</div></div>
+            </div>
+            <div class="roi-card" style="margin-top:2px">
+              <h3>② 算式透明（用你填的数）</h3>
+              <div class="roi-row"><label>现状每人管几个项目</label><b style="color:#7fd8ff;font-size:13px" id="detRatio">—</b></div>
+              <div class="roi-row"><label>扩张后按现状需要的中层</label><b style="color:#7fd8ff;font-size:13px" id="detNeed">—</b></div>
+              <div class="roi-row"><label>你的管理时间折算</label><b style="color:#7fd8ff;font-size:13px" id="detBoss">—</b></div>
+            </div>
+            <div class="roi-note" style="border-top:none;padding-top:0">
+              管理宽度"10→30–50"为<b>典型场景示意</b>，非承诺；实际取决于流程标准化程度与接入范围。数字由你输入，非效果承诺。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="explain" id="explain"></aside>
+  </div>
+</div>
+
+<script>
+const CONVS={
+ ai:{name:"小滴 AI 助理",sub:"系统助理 · 全天在线",av:"滴",avc:"b",tag:"AI",prev:"陈总，今日战报已生成，另有 4 件事待您拍板",time:"08:00",unread:3,msgs:[
+  {t:"time",v:"今天 08:00"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:"陈总早上好。今日战报已生成，另有 4 件事需要您拍板。"},
+  {t:"card",id:"c-report",kind:"report",title:"每日战报 · 12 月 20 日",icon:"奏",ic:"b",badge:"待批阅",
+   metrics:[["47","任务"],["39","完成"],["3","逾期"],["5","异常"]],
+   lines:['<span class="k">跑着的</span>：17 个项目在节点上，销售新增线索 8 条','<span class="k">卡住的</span>：3 个项目延期，2 个客户 7 天没跟进','<span class="r">糊弄的</span>：1 份日报与财务回款数据对不上','<span class="g">要您拍板</span>：4 件，已排成待决清单'],
+   btns:["批准","驳回","批注"],receipt:{"批准":"陈总已批准今日战报，各业务群按计划执行。","驳回":"陈总驳回战报，请重新核对后重发。","批注":"陈总已批注战报，批注内容已同步各负责人。"}},
+  {t:"time",v:"今天 08:02"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:"待决清单在这里，您逐条勾选即可，我会把决定下发到对应的群。"},
+  {t:"card",id:"c-decision",kind:"decision",title:"待决清单 · 4 件",icon:"决",ic:"v",badge:"批量批复",
+   lines:['<i>1</i> XX 项目验收前 3 项功能未测完，是否放行？','<i>2</i> 电商投流预算追加 5 万，同意还是缩减？','<i>3</i> 供应商单价 ¥128 vs 历史 ¥95，批准吗？','<i>4</i> 返修率异常，复盘指派赵敏还是另派？'],
+   btns:["批量批复"],receipt:{"批量批复":"陈总已批量批复 4 项待决事项，决定已分别下发对应负责人。"}},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:"您每天只需 10 分钟看推送，就知道公司哪里在跑、哪里卡住、哪里有人糊弄。"}
+ ]},
+ all:{name:"星澜全员群",sub:"38 人 · 含 AI 助理",av:"全",avc:"d",prev:"小滴 AI：逾期升级 · 李娜 —— 已逐级提醒至老板",time:"08:32",unread:5,msgs:[
+  {t:"time",v:"今天 08:30"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'早上好。今日任务已生成，<span class="atc">@王伟</span> <span class="atc">@李娜</span> <span class="atc">@赵敏</span> <span class="atc">@刘洋</span> 请查收。'},
+  {t:"card",id:"c-task",kind:"task",title:"今日任务 · 12 月 20 日",icon:"派",ic:"b",badge:"全员",
+   lines:['<span class="at">@王伟</span> 华东区 3 条新线索，17:00 前反馈','<span class="at">@李娜</span> XX 项目验收材料补齐','<span class="at">@赵敏</span> 提交返修率复盘报告','<span class="at">@刘洋</span> 竞品主图与价格复核'],
+   foot:"责任人 / 时间点 / 逾期原因，全部留痕。",btns:[],receipt:{}},
+  {t:"m",from:"王伟",av:"王",c:"o",text:"收到"},
+  {t:"m",from:"李娜",av:"李",c:"p",text:"收到"},
+  {t:"time",v:"今天 18:00"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:"今日复核：47 项任务完成 39 项，逾期 3 项。已按责任链逐级提醒。"},
+  {t:"card",id:"c-overdue",kind:"overdue",title:"逾期升级 · 李娜",icon:"催",ic:"o",badge:"需老板定",
+   lines:['任务：<span class="k">XX 项目验收材料补齐</span>，原定 12:00','<i>①</i> 本人提醒 · 08:30 → 未反馈','<i>②</i> 主管提醒 · 14:00 → 仍未反馈','<i>③</i> 现在私信老板 · 责任链已摆出'],
+   btns:["同意延期","换人","亲自介入"],receipt:{"同意延期":"陈总同意延期至周五，已通知本人与主管，逾期原因记入责任链。","换人":"陈总已指派新责任人，任务已重新下达。","亲自介入":"陈总亲自介入，已加入该项目群。"}}
+ ]},
+ proj:{name:"项目交付群",sub:"12 人 · XX 智能终端",av:"项",avc:"g",prev:"小滴 AI：验收前发现 3 项功能未测完，已提前报警",time:"09:10",unread:2,msgs:[
+  {t:"time",v:"今天 09:10"},
+  {t:"m",from:"周涛",av:"周",c:"d",text:'<span class="atc">@小滴 AI</span> XX 智能终端明天验收，材料已齐，可以安排。'},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'验收前自动核验：发现 3 项功能未测完，已提前报警。<span class="atc">@赵敏</span> 请确认测试进度。'},
+  {t:"card",id:"c-anom1",kind:"anomaly",title:"异常预警 · 验收前",icon:"警",ic:"o",badge:"待处置",
+   lines:['项目：<span class="k">XX 智能终端</span>　节点：<span class="r">验收</span>','未测完：<span class="r">3 项功能</span>，测试记录不完整','责任链：测试组 → 研发经理赵敏 → 项目总监','时间点：距验收 <span class="r">不足 24 小时</span>'],
+   btns:["转给谁","要求说明","已阅"],receipt:{"转给谁":"陈总已将异常转给项目总监，要求今日闭环。","要求说明":"陈总要求责任人在 2 小时内说明原因。","已阅":"陈总已阅异常预警。"}},
+  {t:"m",from:"赵敏",av:"赵",c:"p",text:'<span class="atc">@周涛</span> 收到，我马上核对测试记录。'}
+ ]},
+ sales:{name:"销售作战群",sub:"16 人 · 销售一部",av:"销",avc:"o",prev:"小滴 AI：丢单必须留下理由，已记入销售日志",time:"08:45",unread:0,msgs:[
+  {t:"time",v:"今天 08:45"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'今早抓到 3 条线索，已按区域分配并写入 CRM。<span class="atc">@王伟</span> <span class="atc">@陈刚</span> <span class="atc">@孙倩</span> 请跟进。'},
+  {t:"card",id:"c-clue",kind:"clue",title:"新线索 · 3 条",icon:"索",ic:"g",badge:"已分配",
+   lines:['<i>华东</i> 智慧园区招标 → <span class="at">@王伟</span>','<i>华南</i> 产线改造项目 → <span class="at">@陈刚</span>','<i>华北</i> 设备采购 → <span class="at">@孙倩</span>'],
+   foot:"跟进任务已生成，到期没反馈自动催。",btns:[],receipt:{}},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'<span class="atc">@陈刚</span> 客户『华南产线改造』已 7 天没跟进，请说明进展。'},
+  {t:"m",from:"陈刚",av:"陈",c:"b",text:'<span class="atc">@小滴 AI</span> 在等对方采购确认，今天补录 CRM。'},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:"丢单必须留下理由，已记入销售日志。日报将与财务回款数据自动交叉核验。"}
+ ]},
+ ecom:{name:"电商运营群",sub:"9 人 · 电商部",av:"电",avc:"y",prev:"小滴 AI：您只做选择题，拆解、执行、复盘由我完成",time:"10:20",unread:1,msgs:[
+  {t:"time",v:"今天 10:20"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'竞品『XX 旗舰店』主图与详情页已更换，售价下调 15%。<span class="atc">@刘洋</span> 投流建议已生成，请复核。'},
+  {t:"card",id:"c-choice",kind:"choice",title:"投放决策 · 需要您拍板",icon:"选",ic:"v",badge:"三选一",
+   lines:['竞品降价 <span class="r">15%</span>，建议三选一：','<i>A</i> 按冲量来 —— 预算 5 万，主攻转化','<i>B</i> 重新上架 —— 放 100 个库存试水','<i>C</i> 按兵不动 —— 先观察 3 天'],
+   btns:["A","B","C"],receipt:{"A":"陈总选择 A：按冲量来。AI 已开始拆解投放计划并执行。","B":"陈总选择 B：重新上架放 100 个库存，已执行。","C":"陈总选择 C：按兵不动，3 天后复盘。"}},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:"您只做选择题，拆解、执行、复盘由我完成。"},
+  {t:"time",v:"今天 15:30"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'<span class="atc">@刘洋</span> 巡店完成。已比对 3 家海外竞品店铺，发现我们详情页主图点击率比竞品低 32%。下面是竞品页和我们的原版页，我把要改的点标出来了。'},
+  {t:"detail",id:"d-comp",cfg:{shop:"LUMOS Official Store",platform:"Amazon US",price:"$29.99",old:"$39.99",rating:"4.8",sold:"10k+ sold",title:"Wireless Earbuds · ANC",bullets:["Active noise cancelling","36h battery + case","IPX5 waterproof","USB-C fast charge"],chip:["Black","White","Blue"],accent:"#1677ff",hero:"#e8f3ff",badge:"BEST SELLER"},cap:"竞品详情页 · 海外店铺（LUMOS）"},
+  {t:"detail",id:"d-before",cfg:{shop:"星澜海外旗舰店",platform:"Amazon US",price:"$25.99",rating:"4.3",sold:"2.1k sold",title:"Wireless Earbuds",bullets:["Bluetooth 5.0","Built-in mic"],chip:["Black"],accent:"#8a97a6",hero:"#eef1f5",badge:""},cap:"我们原版详情页 · 主图平淡、卖点少、无价格锚点"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'AI 已按竞品结构重写详情页：<span class="atc">@刘洋</span> 请审批，批准即自动发布到海外店铺。'},
+  {t:"detail",id:"d-after",cfg:{shop:"星澜海外旗舰店",platform:"Amazon US",price:"$25.99",old:"$35.99",rating:"4.3",sold:"2.1k sold",title:"ANC Earbuds · 36H · IPX5",bullets:["Active noise cancelling","36h battery + case","IPX5 waterproof","USB-C fast charge"],chip:["Black","White","Blue"],accent:"#e0453a",hero:"#fff0e8",badge:"AI 已优化"},cap:"AI 改写版 · 主图换场景 + 价格锚点 + 卖点补齐 + 规格扩展"},
+  {t:"card",id:"c-detail",kind:"approval",title:"详情页改写 · 待审批",icon:"审",ic:"v",badge:"等刘洋批",approver:"刘洋",
+   lines:['主图：场景图替换白底图，点击率 <span class="k">+32%</span>','卖点：2 条 → <span class="g">4 条</span>，补齐防水/快充','价格：加划线价 <span class="g">$35.99</span> 做锚点','规格：单色 → <span class="g">3 色</span>，覆盖更多搜索词'],
+   foot:"批准即自动发布到海外 5 家店铺，无需人工改图改文案。",btns:["批准发布","驳回","再优化一版"],receipt:{"批准发布":"刘洋已批准，AI 详情页已自动发布到海外 5 家店铺，24h 后复盘点击率与转化。","驳回":"刘洋驳回本次改写，详情页保持原版。","再优化一版":"刘洋要求再优化，AI 已生成第二版待审批。"}}
+ ]},
+ fin:{name:"财务审批群",sub:"8 人 · 财务部",av:"财",avc:"g",prev:"小滴 AI：单价与历史订单不一致，先挑出来问老板",time:"11:05",unread:1,msgs:[
+  {t:"time",v:"今天 11:05"},
+  {t:"m",from:"孙丽",av:"孙",c:"v",text:'<span class="atc">@小滴 AI</span> 合同已拍照丢群，请识别下单信息。'},
+  {t:"file",name:"采购合同_扫描件.pdf",size:"2.1 MB · 已识别"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'<span class="atc">@孙丽</span> 识别完成：供应商 XX 科技，芯片模组，数量 5000，单价 ¥128。'},
+  {t:"card",id:"c-price",kind:"anomaly",title:"单价异常 · 需老板确认",icon:"价",ic:"o",badge:"需确认",
+   lines:['历史单价 <span class="g">¥95</span>　本次 <span class="r">¥128</span>　偏差 <span class="r">+34.7%</span>','数量 5000，下单金额 ¥640,000','我不闷头执行，先把异常挑出来给您确认。'],
+   btns:["批准","驳回","要求说明"],receipt:{"批准":"陈总已批准单价 ¥128，订单已生成并进入财务流程。","驳回":"陈总驳回该单价，订单暂缓。","要求说明":"陈总要求供应商说明单价差异原因。"}},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:"所有需人拍板的事，都会被拎出来排成待决清单。不是老板找事，是事找老板。"}
+ ]},
+ rd:{name:"研发中心群",sub:"21 人 · 研发部",av:"研",avc:"v",prev:"小滴 AI：返修率异常升高，已甩给研发经理复盘",time:"14:30",unread:0,msgs:[
+  {t:"time",v:"今天 14:30"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'售后返修率监测：XX 产品本周 8.2%，上周 3.1%，异常升高。<span class="atc">@赵敏</span> 请跟进。'},
+  {t:"card",id:"c-rd",kind:"anomaly",title:"返修率异常 · 需复盘",icon:"修",ic:"o",badge:"已派发",
+   lines:['本周 <span class="r">8.2%</span> vs 上周 <span class="g">3.1%</span>','售后工单 27 条，集中在<span class="k">批次 B</span>','已甩给研发经理赵敏，要求 24h 内提交复盘'],
+   btns:["要求复盘","已阅","转给谁"],receipt:{"要求复盘":"陈总要求研发经理 24 小时内提交复盘报告。","已阅":"陈总已阅返修率异常。","转给谁":"陈总已将该异常转给产品负责人。"}},
+  {t:"m",from:"赵敏",av:"赵",c:"p",text:'<span class="atc">@小滴 AI</span> 收到，今晚出复盘报告。'}
+ ]},
+ market:{name:"海外市场群",sub:"11 人 · 海外市场部",av:"海",avc:"b",prev:"小滴 AI：留言已推给负责人，线索初判后推给销售",time:"16:00",unread:0,msgs:[
+  {t:"time",v:"今天 16:00"},
+  {t:"m",from:"小滴 AI 助理",av:"滴",c:"b",text:'多平台数据已汇总：TikTok / YouTube / X / LinkedIn / 视频号。<span class="atc">@吴婷</span> 请分派留言。'},
+  {t:"card",id:"c-market",kind:"task",title:"海外市场日报",icon:"海",ic:"b",badge:"已汇总",
+   lines:['播放 <span class="k">12.8 万</span>　留言 43 条　高意向线索 6 条','留言已推给负责人，线索可信度初判后推给销售','中英俄多语种分发追踪中，官网线索异常即时提醒'],
+   foot:"多账号数据统一汇总，留言不漏接。",btns:[],receipt:{}},
+  {t:"m",from:"吴婷",av:"吴",c:"p",text:'<span class="atc">@小滴 AI</span> 43 条留言我已分派完，谢谢。'}
+ ]}
+};
+
+// 电商详情页：内联 SVG 绘制，零外部图片。cfg={tag,shop,price,old,rating,sold,bullets,accent,hero,chip,badge}
+function detailSVG(c){
+  const bullets=(c.bullets||[]).map((b,i)=>'<text x="16" y="'+(320+i*20)+'" font-size="9" fill="#334">· '+b+'</text>').join('');
+  const chips=(c.chip||[]).map((t,i)=>'<rect x="'+(16+i*76)+'" y="398" width="70" height="22" rx="5" fill="#f4f7fb" stroke="#dbe3ee"/><text x="'+(51+i*76)+'" y="413" font-size="9" fill="#567" text-anchor="middle">'+t+'</text>').join('');
+  return '<svg viewBox="0 0 254 452" xmlns="http://www.w3.org/2000/svg">'+
+  '<rect width="254" height="452" fill="#fff"/>'+
+  '<rect x="0" y="0" width="254" height="30" fill="#fafbfd"/><text x="12" y="20" font-size="10" fill="#1677ff" font-weight="600">'+c.shop+'</text>'+
+  '<text x="242" y="20" font-size="9" fill="#9aa8b8" text-anchor="end">'+c.platform+'</text>'+
+  '<rect x="8" y="36" width="238" height="196" rx="6" fill="'+c.hero+'"/>'+
+  '<g transform="translate(127,134)">'+
+    '<ellipse cx="0" cy="62" rx="58" ry="7" fill="rgba(0,0,0,.08)"/>'+
+    '<rect x="-46" y="-30" width="92" height="86" rx="14" fill="#f2f4f7" stroke="#d8dee6"/>'+
+    '<rect x="-46" y="-30" width="92" height="34" rx="14" fill="#fff" stroke="#d8dee6"/>'+
+    '<circle cx="-22" cy="-13" r="9" fill="#dfe4ea"/><circle cx="22" cy="-13" r="9" fill="#dfe4ea"/>'+
+    '<circle cx="0" cy="14" r="3.5" fill="'+c.accent+'"/>'+
+    '<path d="M-52 -40 q10 -34 30 -34 q14 0 18 30 l-6 4 q-4 -24 -14 -24 q-16 0 -22 28z" fill="#fff" stroke="#d8dee6"/>'+
+    '<path d="M52 -40 q-10 -34 -30 -34 q-14 0 -18 30 l6 4 q4 -24 14 -24 q16 0 22 28z" fill="#fff" stroke="#d8dee6"/>'+
+  '</g>'+
+  (c.badge?'<rect x="16" y="44" width="86" height="20" rx="4" fill="'+c.accent+'"/><text x="59" y="58" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">'+c.badge+'</text>':'')+
+  '<text x="12" y="254" font-size="13" fill="#e0453a" font-weight="700">'+c.price+'</text>'+
+  (c.old?'<text x="62" y="253" font-size="9" fill="#9aa8b8"><tspan text-decoration="line-through">'+c.old+'</tspan></text>':'')+
+  '<text x="242" y="254" font-size="9" fill="#9aa8b8" text-anchor="end">'+c.sold+'</text>'+
+  '<text x="12" y="276" font-size="10" fill="#222" font-weight="600">'+c.title+'</text>'+
+  '<text x="12" y="294" font-size="9" fill="#f5a623">★★★★★</text><text x="72" y="294" font-size="9" fill="#9aa8b8">'+c.rating+' · 2.1k reviews</text>'+
+  '<line x1="12" y1="305" x2="242" y2="305" stroke="#eef1f5"/>'+
+  bullets+chips+
+  '<rect x="12" y="426" width="230" height="22" rx="5" fill="'+c.accent+'"/><text x="127" y="441" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">Add to Cart</text>'+
+  '</svg>';
+}
+
+const SCENES=[
+ {no:"00",name:"老板视角 · 每日奏折",ability:"总览 · 全业务接管",conv:"ai",focus:"c-report",
+  points:["老板不装新系统、不学新界面，在钉钉私聊里收到每日『奏折』","战报卡：跑着的 / 卡住的 / 糊弄的 / 要拍板的，一眼看全","待决清单：所有需人拍板的事被拎出来排成清单","批阅后指令自动下发，责任链与时间点全程留痕"],
+  note:"演示时先点<b>批准</b>，看卡片变成『已批阅』，群里随即出现 AI 回执——这就是『事找老板』到『决策回写』的闭环。"},
+ {no:"01",name:"任务自动下达",ability:"能力 1",conv:"all",focus:"c-task",
+  points:["按项目节点、岗位职责、历史节奏，生成每人当天要做的事","早上群里派活，晚上回来查结果","没完成：先提醒本人 → 再提醒主管 → 再拖直接私信老板","责任链、时间点、逾期原因全部摆出来"],
+  note:"重点看 18:00 的<b>逾期升级卡</b>：点『同意延期 / 换人 / 亲自介入』，看老板一句话如何改写责任链。"},
+ {no:"02",name:"项目全流程盯死",ability:"能力 2",conv:"proj",focus:"c-anom1",
+  points:["售前→方案→报价→招标→投标→研发→采购→生产→交付→验收→售后","验收前发现功能没测完，AI 提前报警","不是表格、不是 CRM，是会催会问会升级上报的 AI 项目总监","责任链与时间点直接摆给老板"],
+  note:"点<b>转给谁 / 要求说明 / 已阅</b>，观察异常卡如何变成已处置状态并回写群内。"},
+ {no:"03",name:"销售管理",ability:"能力 3",conv:"sales",focus:"c-clue",
+  points:["自动从招标公告、企业官网、公开采购信息抓线索","按区域 / 行业 / 产品线分配，写入 CRM 并生成跟进任务","7 天没跟进自动 @，丢单必须留下理由","销售日报与财务回款数据自动交叉核验"],
+  note:"这条是展示型场景：看 @ 提醒与『有没有撒谎、和财务对不对得上』如何出现在群里。"},
+ {no:"04",name:"电商运营巡检",ability:"能力 4",conv:"ecom",focus:"c-choice",
+  points:["每天分析竞品销量、价格、主图、详情页","自动给投流建议；老板定预算后 AI 执行投放策略","老板只做选择题，剩下 AI 去拆、去做、去复盘、去汇报","超 72 小时没跟进订单自动提醒"],
+  note:"点 <b>A / B / C</b> 任选一项——五种批阅形式里的『选择题式』，决策回写最直观。"},
+ {no:"08",name:"电商巡店 · AI 改详情页",ability:"能力 4 · 子场景",conv:"ecom",focus:"d-comp",
+  points:["巡店：AI 横向比对 3 家海外竞品店铺的详情页","诊断：主图点击率比竞品低 32%，卖点只有 2 条、无价格锚点","改写：AI 自动换场景主图、补卖点、加划线价、扩规格","人只做审批：点『批准发布』即自动上架海外 5 家店铺"],
+  note:"进去先看三张详情页——竞品页 / 我们原版 / AI 改写版，对比改动；再点最下方<b>批准发布</b>，看 AI 如何自动执行。"},
+ {no:"05",name:"财务与审批",ability:"能力 5",conv:"fin",focus:"c-price",
+  points:["合同拍照丢进群 → 识别下单信息 → 调用财务流程 → 生成请购或订单","单价与历史订单不一致时，不闷头执行，先挑异常给老板确认","可管：下单、收款、欠款、审批、权限、合同流转、对账","所有需拍板的事排成待决清单"],
+  note:"点<b>批准 / 驳回 / 要求说明</b>，看合同单价异常如何被老板一句话处置并留痕。"},
+ {no:"06",name:"研发管理",ability:"能力 6",conv:"rd",focus:"c-rd",
+  points:["新立项自动学习过往资料，拆解任务表","软硬件进度、测试未通过项、截图不完整、节点逾期自动摆出","老产品返修率升高，自动甩给研发经理要求复盘","哪些问题需老板拍板后再派给开发，直接标出"],
+  note:"点<b>要求复盘 / 已阅 / 转给谁</b>，看老产品异常如何自动触发研发复盘。"},
+ {no:"07",name:"市场获客与内容矩阵",ability:"能力 7",conv:"market",focus:"c-market",
+  points:["接抖音、TikTok、YouTube、X、LinkedIn、视频号矩阵","播放 / 点赞 / 评论统计，留言立刻推给负责人","多账号统一汇总，中英俄多语种分发追踪","官网线索异常提醒，公开招标与企业动态自动抓取"],
+  note:"展示型场景：看多平台数据如何被汇总成一张日报，留言如何不漏接。"}
+];
+
+const ATMAP={ai:"—（私聊，不 @ 他人）",all:"@王伟 @李娜 @赵敏 @刘洋",proj:"@赵敏 @周涛",sales:"@王伟 @陈刚 @孙倩",ecom:"@刘洋",fin:"@孙丽",rd:"@赵敏",market:"@吴婷"};
+let curConv=null,done={};
+
+function renderNav(){
+ document.getElementById("sceneNav").innerHTML=
+  '<div class="nav-caption">演示场景 · 点击直达</div>'+
+  SCENES.map((s,i)=>'<div class="scene-item'+(i===0?' active':'')+'" data-i="'+i+'"><span class="no">'+s.no+'</span><span class="nm">'+s.name+'<small>'+s.ability+'</small></span></div>').join("")+
+  '<div class="scene-item" id="cloudEntry" style="margin-top:8px"><span class="no">✦</span><span class="nm">云端运行模拟<small>看指令如何被 Agent 接力完成</small></span></div>'+
+  '<div class="scene-item" id="roiEntry"><span class="no">¥</span><span class="nm">投入产出测算<small>填你公司的数，自己算省多少</small></span></div>'+
+  '<a class="scene-item" id="introEntry" href="index.html" style="text-decoration:none"><span class="no">介</span><span class="nm">产品介绍页<small>完整宣传册 · 7 项能力详解</small></span></a>'+
+  '<div class="nav-foot"><b>星澜智造</b><br>智能硬件 · 项目制 + 多业务板块公司<br>销售 / 研发 / 电商 / 财务 / 售后 / 海外市场<br>全业务由小滴 AI 系统接管。</div>';
+ document.querySelectorAll(".scene-item[data-i]").forEach(el=>el.addEventListener("click",()=>{
+  document.querySelectorAll(".scene-item").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+  closeCloud();closeRoi();
+  openConv(+el.dataset.i);
+ }));
+ document.getElementById("cloudEntry").addEventListener("click",()=>{
+  document.querySelectorAll(".scene-item").forEach(x=>x.classList.remove("active"));
+  document.getElementById("cloudEntry").classList.add("active");
+  closeRoi();
+  openCloud();
+ });
+ document.getElementById("roiEntry").addEventListener("click",()=>{
+  document.querySelectorAll(".scene-item").forEach(x=>x.classList.remove("active"));
+  document.getElementById("roiEntry").classList.add("active");
+  openRoi();
+ });
+}
+function renderList(){
+ document.getElementById("chatList").innerHTML=Object.keys(CONVS).map(k=>{
+  const c=CONVS[k];
+  return '<div class="chat-item" data-k="'+k+'"><div class="av '+c.avc+'">'+c.av+'</div><div class="cmain"><div class="cname">'+c.name+(c.tag?' <span class="tag tag-ai">'+c.tag+'</span>':'')+'</div><div class="cprev">'+c.prev+'</div></div><div class="ctime">'+c.time+'</div>'+(c.unread?'<div class="badge">'+c.unread+'</div>':'')+'</div>';
+ }).join("");
+ document.querySelectorAll(".chat-item").forEach(el=>el.addEventListener("click",()=>{
+  const k=el.dataset.k;const i=SCENES.findIndex(s=>s.conv===k);
+  openConv(i<0?0:i,true);
+ }));
+}
+function cardHTML(m){
+ const cid=m.id, isDone=!!done[cid];
+ let body="";
+ if(m.metrics)body+='<div class="met">'+m.metrics.map(x=>'<div class="m"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")+'</div>';
+ if(m.lines)body+='<div class="cl">'+m.lines.join("<br>")+'</div>';
+ if(m.foot)body+='<div class="cl" style="margin-top:8px;color:#93a2b4;font-size:11.5px">'+m.foot+'</div>';
+ let foot="";
+ if(isDone){foot='<div class="card-f"><div class="btn done">✓ 已批阅 · '+(m.approver||'陈总')+' · 08:12</div></div>';}
+ else if(m.btns&&m.btns.length){foot='<div class="card-f">'+m.btns.map((b,i)=>'<button class="btn'+(m.kind==="choice"||i===0?' primary':'')+'" data-card="'+cid+'" data-b="'+b+'">'+b+'</button>').join("")+'</div>';}
+ return '<div class="card'+(isDone?' done':'')+'" id="'+cid+'"><div class="card-h"><span class="ci" style="background:var(--blue)">'+m.icon+'</span><span class="ct">'+m.title+'</span><span class="cb">'+(isDone?'已回写':m.badge)+'</span></div><div class="card-b">'+body+'</div>'+foot+'</div>';
+}
+function renderChat(s){
+ const c=CONVS[s.conv];
+ document.getElementById("chTitle").textContent=c.name;
+ document.getElementById("chSub").textContent=c.sub;
+ document.getElementById("chBody").innerHTML=c.msgs.map((m,i)=>{
+  if(m.t==="time")return '<div class="time-d">'+m.v+'</div>';
+  if(m.t==="sys")return '<div class="sys">'+m.v+'</div>';
+  if(m.t==="card")return '<div class="row focus" data-mid="'+m.id+'"><div class="mc">'+cardHTML(m)+'</div></div>';
+  if(m.t==="file")return '<div class="row"><div class="mc"><div class="filecard"><div class="fico">PDF</div><div><div class="fnm">'+m.name+'</div><div class="fsz">'+m.size+'</div></div></div></div></div>';
+  if(m.t==="detail")return '<div class="row" id="'+(m.id||'')+'"><div class="mc"><div class="detail-img">'+detailSVG(m.cfg)+'</div><div class="detail-cap">'+m.cap+'</div></div></div>';
+  return '<div class="row'+(m.self?' self':'')+'" data-mid="m'+i+'"><div class="av '+m.c+'">'+m.av+'</div><div class="mc">'+(m.from?'<div class="mname">'+m.from+'</div>':'')+'<div class="bub">'+m.text+'</div></div></div>';
+ }).join("");
+ bindCards(s,c);
+}
+function renderExplain(s,i){
+ const st=document.getElementById("explain");
+ const isDone=!!done[s.focus];
+ st.innerHTML='<div class="ex-top"><span class="ex-no">'+s.no+'</span><span style="font-size:11px;color:#93a2b4">场景 '+(+s.no+1)+' / 9</span></div>'+
+  '<div class="ex-h">'+s.name+'</div><div class="ex-ability">'+s.ability+'</div>'+
+  '<div class="ex-sec"><h4>本群 @ 对象</h4><div class="ex-note" style="color:#1677ff;font-weight:500">'+ATMAP[s.conv]+'</div></div>'+
+  '<div class="ex-sec"><h4>宣传册对应要点</h4><ol>'+s.points.map(p=>'<li>'+p+'</li>').join("")+'</ol></div>'+
+  '<div class="ex-sec"><h4>怎么演示这张卡</h4><div class="ex-note">'+s.note+'</div></div>'+
+  '<div class="ex-status"><div class="st">决策回写状态</div><div class="sv'+(isDone?' ok':'')+'" id="exStatus">'+(isDone?'已批阅，回执已下发到群':formatStatus(s.conv))+'</div></div>';
+}
+function formatStatus(conv){
+ const c=CONVS[conv];const cards=c.msgs.filter(m=>m.t==="card");
+ if(!cards.length)return "展示型场景 · 无需批阅";
+ const d=cards.filter(m=>done[m.id]).length;
+ return d?"已批阅 "+d+" / "+cards.length:"待批阅 · "+cards.length+" 张卡片";
+}
+function openConv(i,fromList){
+ const s=SCENES[i];curConv=s;
+ document.getElementById("pageList").classList.remove("active");
+ document.getElementById("pageChat").classList.add("active");
+ renderChat(s);renderExplain(s,i);
+ const body=document.getElementById("chBody");
+ const focus=document.getElementById(s.focus);
+ if(focus){setTimeout(()=>{body.scrollTop=focus.offsetTop-body.offsetTop-40;},30);}
+ else body.scrollTop=body.scrollHeight;
+}
+function backList(){
+ document.getElementById("pageChat").classList.remove("active");
+ document.getElementById("pageList").classList.add("active");
+}
+function bindCards(s,c){
+ document.querySelectorAll("#chBody .btn[data-card]").forEach(b=>b.addEventListener("click",()=>{
+  const cid=b.dataset.card,act=b.dataset.b;
+  const m=c.msgs.find(x=>x.id===cid);if(!m||done[cid])return;
+  done[cid]=true;
+  renderChat(s);
+  const body=document.getElementById("chBody");
+  const card=document.getElementById(cid);
+  const row=document.createElement("div");row.className="row";
+  row.innerHTML='<div class="av b">滴</div><div class="mc"><div class="mname">小滴 AI 助理</div><div class="bub">'+m.receipt[act]+'</div></div>';
+  body.appendChild(row);
+  body.scrollTop=body.scrollHeight;
+  renderExplain(s,SCENES.indexOf(s));
+ }));
+}
+/* ===== 云端运行模拟 ===== */
+const CLOUD_AGENTS=[
+ {id:"a1",n:"任务派发 Agent",x:96,y:250},
+ {id:"a2",n:"项目盯控 Agent",x:223,y:250},
+ {id:"a3",n:"销售线索 Agent",x:350,y:250},
+ {id:"a4",n:"电商巡店 Agent",x:477,y:250},
+ {id:"a5",n:"财务审批 Agent",x:96,y:352},
+ {id:"a6",n:"研发复盘 Agent",x:223,y:352},
+ {id:"a7",n:"市场内容 Agent",x:350,y:352},
+ {id:"a8",n:"数据汇总 Agent",x:477,y:352}
+];
+const CLOUD_STEPS=[
+ {t:"① 指令上传",d:"钉钉群里 @小滴 AI 一句话，或点一次『批准』——指令经加密通道上传云端。"},
+ {t:"② 意图理解",d:"大模型解析指令：要做什么、涉及哪个业务、谁负责、截止时间是什么。"},
+ {t:"③ 任务拆解",d:"大模型把一句话拆成 6 个可执行的子任务，定好顺序和依赖关系。"},
+ {t:"④ Agent 调度",d:"调度中枢按任务类型，把子任务派给对应的专业 Agent 并行处理。"},
+ {t:"⑤ 工具调用",d:"Agent 通过 MCP 接口调用企业微信/钉钉/CRM/财务/项目系统，读取和写入真实数据。"},
+ {t:"⑥ 执行协同",d:"多个 Agent 同时干活：抓竞品、对数据、核异常、生成文案，互相校验。"},
+ {t:"⑦ 结果汇总",d:"数据汇总 Agent 交叉核验，把各 Agent 的产出合并、去重、查矛盾。"},
+ {t:"⑧ 回写钉钉",d:"结果变成战报卡、异常预警、待决清单，推回老板和各业务群——全程留痕。"}
+];
+let cloudTimer=null,cloudStep=-1;
+function cloudSVG(){
+  const brainLine=CLOUD_AGENTS.map(a=>{
+    const top=a.y<300;const sy=top?150:214;const ey=top?a.y-17:a.y-17;
+    return '<line class="c-line" id="ln-'+a.id+'" x1="310" y1="'+sy+'" x2="'+a.x+'" y2="'+ey+'"/>';
+  }).join('');
+  const nodes=CLOUD_AGENTS.map(a=>'<g class="c-node" id="'+a.id+'"><rect x="'+(a.x-57)+'" y="'+(a.y-17)+'" width="114" height="34" rx="8"/><text x="'+a.x+'" y="'+(a.y+4)+'" text-anchor="middle">'+a.n+'</text></g>').join('');
+  return '<svg viewBox="0 0 620 470" xmlns="http://www.w3.org/2000/svg">'+
+   '<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#00d4ff" stroke-width="1.5"/></marker></defs>'+
+   '<g class="c-node" id="s-input"><rect x="200" y="20" width="220" height="40" rx="10"/><text x="310" y="44" text-anchor="middle">用户指令 · @小滴 AI 一句话</text></g>'+
+   '<line class="c-line" id="ln-input" x1="310" y1="60" x2="310" y2="128" marker-end="url(#ar)"/>'+
+   '<g class="c-node" id="s-brain"><circle class="bring-ring" cx="310" cy="172" r="66"/><circle class="bring-ring2" cx="310" cy="172" r="54"/><circle class="brain-core" cx="310" cy="172" r="42"/><text x="310" y="167" text-anchor="middle" font-size="13" fill="#e9f4ff" font-weight="700" style="paint-order:stroke;stroke:#0a2a44;stroke-width:5px">大模型</text><text x="310" y="185" text-anchor="middle" font-size="10.5" fill="#00d4ff" style="paint-order:stroke;stroke:#0a2a44;stroke-width:4px">调度中枢</text></g>'+
+   brainLine+nodes+
+   '<g class="c-node" id="s-tools"><rect x="190" y="410" width="240" height="40" rx="10"/><text x="310" y="428" text-anchor="middle">MCP 工具层 · 企微/钉钉/CRM/财务/项目系统</text><text x="310" y="442" text-anchor="middle" font-size="9" fill="#4a7a96">API · 数据库 · 爬取 · 写入</text></g>'+
+   '<line class="c-line" id="ln-tools" x1="310" y1="386" x2="310" y2="410" marker-end="url(#ar)"/>'+
+   '<g class="c-node" id="s-out"><rect x="432" y="410" width="150" height="40" rx="10"/><text x="507" y="428" text-anchor="middle">回写钉钉</text><text x="507" y="442" text-anchor="middle" font-size="9" fill="#4a7a96">战报·预警·待决</text></g>'+
+   '<line class="c-line" id="ln-out" x1="430" y1="430" x2="432" y2="430" marker-end="url(#ar)"/>'+
+   '<circle class="c-pulse" id="pulse" cx="310" cy="172" r="3"/>'+
+   '</svg>';
+}
+function cloudSetStep(i){
+  cloudStep=i;
+  const st=CLOUD_STEPS[i];
+  document.getElementById("cstageTxt").innerHTML='<b>'+st.t+'</b> —— '+st.d;
+  document.querySelectorAll(".cdots i").forEach((d,k)=>d.classList.toggle("on",k<=i));
+  const A=["s-input","s-brain","s-tools","s-out"],act=[0,1,4,7];
+  A.forEach((id,k)=>{const el=document.getElementById(id);if(el){el.classList.toggle("active",i===act[k]);el.classList.toggle("done",i>act[k]);}});
+  CLOUD_AGENTS.forEach((a,k)=>{const el=document.getElementById(a.id);if(el){const on=i>=3&&i<=5;el.classList.toggle("active",on&&i!==5);el.classList.toggle("done",i>5);}});
+  document.getElementById("ln-input").classList.toggle("active",i===0);
+  document.querySelectorAll('[id^="ln-a"]').forEach(l=>l.classList.toggle("active",i===3||i===4));
+  document.getElementById("ln-tools").classList.toggle("active",i===4||i===5);
+  document.getElementById("ln-out").classList.toggle("active",i===7);
+  const pulse=document.getElementById("pulse");
+  if(pulse)pulse.classList.toggle("go",i>=1&&i<=6);
+}
+function openCloud(){
+  document.querySelectorAll(".scene-item").forEach(x=>x.classList.remove("active"));
+  document.getElementById("cloudEntry").classList.add("active");
+  document.querySelector(".phone").style.display="none";
+  document.getElementById("cloudPanel").classList.add("show");
+  document.getElementById("cloudStage").innerHTML=cloudSVG();
+  document.getElementById("cdots").innerHTML=CLOUD_STEPS.map(()=>'<i></i>').join("");
+  document.getElementById("explain").innerHTML='<div class="ex-top"><span class="ex-no" style="background:#00d4ff">✦</span><span style="font-size:11px;color:#93a2b4">原理层 · 云端运行</span></div>'+
+   '<div class="ex-h">云端运行模拟</div><div class="ex-ability">指令 → Agent → 回写</div>'+
+   '<div class="ex-sec"><h4>这一层展示什么</h4><div class="ex-note">钉钉那 9 个场景是<b>用户看到的</b>；这一层是<b>云端实际发生的</b>——一条指令上来，大模型怎么拆解、调度哪些 Agent、调什么工具、怎么把结果送回去。</div></div>'+
+   '<div class="ex-sec"><h4>8 个执行阶段</h4><ol>'+CLOUD_STEPS.map(s=>'<li>'+s.t.slice(2)+'</li>').join("")+'</ol></div>'+
+   '<div class="ex-note" style="margin-top:4px">点左下角<b>播放全过程</b>自动跑一遍，每个阶段连线会发光、节点会点亮，下面同步解说。</div>';
+  cloudSetStep(0);
+}
+function closeCloud(){
+  document.getElementById("cloudPanel").classList.remove("show");
+  document.querySelector(".phone").style.display="flex";
+  if(cloudTimer){clearInterval(cloudTimer);cloudTimer=null;}
+}
+function playCloud(){
+  if(cloudTimer){clearInterval(cloudTimer);cloudTimer=null;}
+  cloudSetStep(0);let i=0;
+  cloudTimer=setInterval(()=>{
+    i++;
+    if(i>=CLOUD_STEPS.length){clearInterval(cloudTimer);cloudTimer=null;return;}
+    cloudSetStep(i);
+  },1150);
+}
+document.getElementById("btnPlay").addEventListener("click",playCloud);
+document.getElementById("btnReplay").addEventListener("click",playCloud);
+
+/* ===== 投入产出测算（老板粗颗粒口径） ===== */
+const ROI_PRESETS={
+ "50":{proj:12,target:30,mgr:6,bossH:8,salary:18},
+ "100":{proj:25,target:60,mgr:8,bossH:12,salary:22},
+ "20":{proj:6,target:18,mgr:2,bossH:6,salary:15}
+};
+const ROI_FIELDS=["rProj","rTarget","rMgr","rBossH","rMgrSalary"];
+function applyPreset(k){
+  const p=ROI_PRESETS[k];if(!p)return;
+  document.getElementById("rProj").value=p.proj;
+  document.getElementById("rTarget").value=p.target;
+  document.getElementById("rMgr").value=p.mgr;
+  document.getElementById("rBossH").value=p.bossH;
+  document.getElementById("rMgrSalary").value=p.salary;
+  document.querySelectorAll("#roiPresets button").forEach(b=>b.classList.toggle("on",b.dataset.p===k));
+  calcRoi();
+}
+function money(n){return "¥"+Math.round(n).toLocaleString("zh-CN");}
+function fmt(n){return (Math.round(n*10)/10).toLocaleString("zh-CN");}
+function calcRoi(){
+  const v=id=>Math.max(0,parseFloat(document.getElementById(id).value)||0);
+  const proj=Math.max(1,v("rProj")),target=Math.max(1,v("rTarget"));
+  const mgr=v("rMgr"),bossH=v("rBossH"),salary=v("rMgrSalary");
+  // 现状管理宽度：每个中层盯几个项目；中层为 0 时视为老板自己全盯
+  const ratio=mgr>0?proj/mgr:proj;
+  // 扩张到目标，按现状管法需要的中层 / 需要多配的中层
+  const needMgr=target/ratio;
+  const mgrAdd=Math.max(0,needMgr-mgr);
+  // 多配中层的年成本（中层年薪单位为万）
+  const cost=mgrAdd*salary;
+  // 老板一年花在管理动作的时间
+  const bossYearH=bossH*52, bossDays=bossYearH/8;
+  // 管理宽度提升到典型 10 后，管同样盘子需要的人（典型对照）
+  const AI_WIDTH=10;
+  const withAiMgr=target/AI_WIDTH;
+  const saved=Math.max(0,needMgr-withAiMgr);
+
+  document.getElementById("resMgrAdd").innerHTML=fmt(mgrAdd)+'<small> 人中层</small>';
+  document.getElementById("resMgrSub").textContent="按现在每人盯 "+fmt(ratio)+" 个推算";
+  document.getElementById("resCost").textContent=money(cost*10000);
+  document.getElementById("resBossTime").textContent=fmt(bossYearH)+" 小时";
+  document.getElementById("resWidth2").textContent="10 → 30–50";
+  document.getElementById("resSaved").textContent=fmt(saved)+" 人";
+  document.getElementById("detRatio").textContent=fmt(ratio)+" 个/中层";
+  document.getElementById("detNeed").textContent=fmt(needMgr)+" 人";
+  document.getElementById("detBoss").textContent=fmt(bossYearH)+" 小时 ≈ "+fmt(bossDays)+" 个工作日";
+}
+function openRoi(){
+  document.querySelectorAll(".scene-item").forEach(x=>x.classList.remove("active"));
+  document.getElementById("roiEntry").classList.add("active");
+  document.querySelector(".phone").style.display="none";
+  document.getElementById("cloudPanel").classList.remove("show");
+  document.getElementById("roiPanel").classList.add("show");
+  document.getElementById("explain").innerHTML='<div class="ex-top"><span class="ex-no" style="background:#38d39f">¥</span><span style="font-size:11px;color:#93a2b4">合规测算 · 客户自算</span></div>'+
+   '<div class="ex-h">投入产出测算</div><div class="ex-ability">代入式 · 零效果承诺</div>'+
+   '<div class="ex-sec"><h4>为什么这样写合规</h4><div class="ex-note">数字由<b>客户自己填</b>，我们不给结论、不承诺效果。客户算出来的数他信，且不构成宣传承诺——这是"既冲击又合规"的关键。</div></div>'+
+   '<div class="ex-sec"><h4>演示怎么讲</h4><ol><li>先点「50 人电商公司」预设，看默认代入结果</li><li>只问老板三个数：现在管几个、想管几个、配了几个中层，当场改</li><li>盯着"多配中层 / 年成本"两个大数字——这是老板的语言</li><li>指给他看底部算式透明、注脚写明"典型场景示意"</li></ol></div>'+
+   '<div class="ex-note" style="margin-top:4px">只问老板手里有的数，不算工时不承诺效果——把"我们帮你省 50%"变成"你自己算要补多少人"。</div>';
+  applyPreset("50");
+}
+function closeRoi(){
+  document.getElementById("roiPanel").classList.remove("show");
+  document.querySelector(".phone").style.display="flex";
+}
+ROI_FIELDS.forEach(id=>document.getElementById(id).addEventListener("input",()=>{
+  document.querySelectorAll("#roiPresets button").forEach(b=>b.classList.remove("on"));
+  calcRoi();
+}));
+document.querySelectorAll("#roiPresets button").forEach(b=>b.addEventListener("click",()=>applyPreset(b.dataset.p)));
+
+renderNav();renderList();
+document.getElementById("btnBack").addEventListener("click",backList);
+renderExplain(SCENES[0],0);
+</script>
+</body>
+</html>
